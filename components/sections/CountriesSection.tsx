@@ -1,21 +1,32 @@
 "use client";
 
 import Image from "next/image";
+import * as React from "react";
+
+type Country = { id: string; name: string; flag: string; order: number };
 
 export default function CountriesSection() {
-  const countries = [
-    { src: "/assets/flags/Japan.svg", name: "JAPAN" },
-    { src: "/assets/flags/India.svg", name: "INDIA" },
-    { src: "/assets/flags/Malaysia.svg", name: "MALAYSIA" },
-    { src: "/assets/flags/Mongolia.svg", name: "MONGOLIA" },
-    { src: "/assets/flags/China.svg", name: "CHINA" },
-    { src: "/assets/flags/Russia.svg", name: "RUSSIA" },
-  ];
+  const [countries, setCountries] = React.useState<Country[]>([]);
+  React.useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/countries", { cache: "no-store" });
+        if (!res.ok) return;
+        const data: Country[] = await res.json();
+        if (!active) return;
+        setCountries(data);
+      } catch (e) {
+        // silently ignore; section will hide when empty
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
-  const FlagItem = ({ flag, index }: { flag: any; index: number }) => (
+  const FlagItem = ({ flag, index }: { flag: { flag: string; name: string }; index: number }) => (
     <div className="flex items-center mr-8 sm:mr-12 lg:mr-[60px] flex-shrink-0">
       <Image
-        src={flag.src}
+        src={flag.flag}
         alt={`${flag.name} flag`}
         width={35}
         height={35}
@@ -33,6 +44,8 @@ export default function CountriesSection() {
       />
     </div>
   );
+
+  if (countries.length === 0) return null;
 
   return (
     <section

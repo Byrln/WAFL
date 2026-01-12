@@ -58,19 +58,19 @@ export default function Navbar({ currentPage }: NavbarProps) {
                 About
               </Link>
               <a
-                href="#events"
+                href="/events"
                 className="text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors px-5 py-2.5 rounded-full"
               >
                 Events
               </a>
               <a
-                href="#records"
+                href="/records"
                 className="text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors px-5 py-2.5 rounded-full"
               >
                 Records
               </a>
               <a
-                href="#contact"
+                href="/contact-us"
                 className="text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-colors px-5 py-2.5 rounded-full"
               >
                 Contact Us

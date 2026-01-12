@@ -1,6 +1,44 @@
 import Image from "next/image";
+import Link from "next/link";
+import { prisma } from "@/lib/prisma";
 
-export default function WAFHighlightSection() {
+type NewsItem = {
+  id: string;
+  title: string;
+  contentHtml: string;
+  author: string;
+  date: Date;
+  featuredImage: string;
+  categories?: string[];
+  featured?: boolean;
+};
+
+type EventItem = {
+  id: string;
+  title: string;
+  descriptionHtml: string;
+  date: Date;
+  time: string;
+  location: string;
+  registrationLink?: string | null;
+  featuredImage: string;
+  status: string;
+};
+
+function stripHtml(html: string | undefined): string {
+  if (!html) return "";
+  return html.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+}
+
+export default async function WAFHighlightSection() {
+  const [newsItems, eventItems] = await Promise.all([
+    prisma.news.findMany({ orderBy: { date: "desc" }, take: 2 }),
+    prisma.event.findMany({ orderBy: { date: "asc" }, take: 1 }),
+  ]);
+
+  const latestNews = (newsItems?.[0] as NewsItem) ?? undefined;
+  const secondNews = (newsItems?.[1] as NewsItem) ?? latestNews;
+  const latestEvent = (eventItems?.[0] as EventItem) ?? undefined;
   return (
     <section id="highlight" className=" bg-white">
       <div className="mx-auto max-w-7xl px-6">
@@ -50,8 +88,8 @@ export default function WAFHighlightSection() {
           <div className="lg:col-span-2">
             <div className="relative h-64 sm:h-72 md:h-82 lg:h-[400px] rounded-2xl lg:rounded-3xl overflow-hidden">
               <Image
-                src="/assets/news1.png"
-                alt="Championship final news"
+                src={latestNews?.featuredImage ?? "/assets/news1.png"}
+                alt={latestNews?.title ?? "Championship final news"}
                 fill
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 66vw"
@@ -65,7 +103,7 @@ export default function WAFHighlightSection() {
               >
                 {/* Read More Button */}
                 <div className="self-start">
-                  <div className="inline-flex items-center justify-center gap-2.5 border-2 border-white rounded-full px-3 sm:px-4 py-1.5 sm:py-2 bg-black/60">
+                  <Link href={latestNews?.id ? `/news/${latestNews.id}` : "#"} className="inline-flex items-center justify-center gap-2.5 border-2 border-white rounded-full px-3 sm:px-4 py-1.5 sm:py-2 bg-black/60">
                     <p className="text-xs sm:text-sm font-bold text-white">
                       Read More
                     </p>
@@ -82,18 +120,16 @@ export default function WAFHighlightSection() {
                         strokeWidth="2"
                       />
                     </svg>
-                  </div>
+                  </Link>
                 </div>
 
                 {/* Content */}
                 <div className="space-y-1 sm:space-y-2">
                   <h3 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white uppercase">
-                    Championship final
+                    {latestNews?.title ?? "Championship final"}
                   </h3>
                   <p className="text-sm sm:text-base lg:text-xl text-white line-clamp-2 sm:line-clamp-3">
-                    The World Arm Lifting Federation (WAF) is the official
-                    global organization dedicated to promoting and developing
-                    the sport of arm lifting worldwide.
+                    {stripHtml(latestNews?.contentHtml) || "The World Arm Lifting Federation (WAF) is the official global organization dedicated to promoting and developing the sport of arm lifting worldwide."}
                   </p>
                 </div>
               </div>
@@ -145,8 +181,8 @@ export default function WAFHighlightSection() {
               <div className="h-full">
                 <div className="relative h-56 sm:h-64 md:h-82 lg:h-48 rounded-xl lg:rounded-2xl overflow-hidden">
                   <Image
-                    src="/assets/news5.png"
-                    alt="News image"
+                    src={latestEvent?.featuredImage ?? "/assets/news5.png"}
+                    alt={latestEvent?.title ?? "Latest event"}
                     fill
                     className="object-cover"
                     sizes="(max-width: 1024px) 50vw, 16vw"
@@ -165,8 +201,8 @@ export default function WAFHighlightSection() {
               <div className="col-span-2">
                 <div className="relative h-56 sm:h-64 md:h-80 lg:h-[190px] rounded-xl lg:rounded-2xl overflow-hidden">
                   <Image
-                    src="/assets/news3.png"
-                    alt="Our new Event"
+                    src={secondNews?.featuredImage ?? "/assets/news3.png"}
+                    alt={secondNews?.title ?? "Second news"}
                     fill
                     className="object-cover"
                     sizes="(max-width: 1024px) 100vw, 33vw"
@@ -181,9 +217,9 @@ export default function WAFHighlightSection() {
                     {/* Read More Button */}
                     <div className="self-start">
                       <div className="inline-flex items-center justify-center gap-1.5 lg:gap-2.5 border-2 border-white rounded-full px-2 sm:px-3 py-1 sm:py-1.5 bg-black/60">
-                        <p className="text-xs sm:text-sm lg:text-sm font-bold text-white">
+                        <Link href={secondNews?.id ? `/news/${secondNews.id}` : "#"} className="text-xs sm:text-sm lg:text-sm font-bold text-white">
                           Read More
-                        </p>
+                        </Link>
                         <svg
                           width="12"
                           height="12"
@@ -203,11 +239,10 @@ export default function WAFHighlightSection() {
                     {/* Content */}
                     <div className="space-y-1">
                       <h4 className="text-sm sm:text-base lg:text-lg font-bold text-white uppercase">
-                        Our new Event
+                        {secondNews?.title ?? "Latest news"}
                       </h4>
                       <p className="text-xs sm:text-sm lg:text-sm text-white line-clamp-2">
-                        in this event is crazy people are came. Apollons
-                        athletes are won these time, next is who?
+                        {stripHtml(secondNews?.contentHtml) || "Stay updated with the latest WAF news and highlights."}
                       </p>
                     </div>
                   </div>

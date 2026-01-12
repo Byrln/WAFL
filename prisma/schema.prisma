@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model News {
+  id            String   @id @default(uuid())
+  title         String
+  contentHtml   String
+  author        String
+  date          DateTime @default(now())
+  featuredImage String
+  categories    String[] @default([])
+  featured      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Event {
+  id              String   @id @default(uuid())
+  title           String
+  descriptionHtml String
+  date            DateTime
+  time            String
+  location        String
+  registrationLink String?
+  featuredImage   String
+  gallery         String[] @default([])
+  schedule        String?
+  rules           String?
+  prizes          String?
+  status          String   @default("upcoming")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Record {
+  id               String   @id @default(uuid())
+  athleteName      String
+  country          String
+  category         String
+  gender           String
+  weightLifted     Float
+  date             DateTime
+  competition      String
+  isWorldRecord    Boolean  @default(false)
+  isFederationRecord Boolean @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model ContactMessage {
+  id         String   @id @default(uuid())
+  name       String
+  email      String
+  subject    String
+  message    String
+  inquiryType String?
+  status     String   @default("new")
+  createdAt  DateTime @default(now())
+}
+
+// Teams represent national or regional squads showcased in TeamSection
+model Team {
+  id           String   @id @default(uuid())
+  name         String
+  country      String
+  image        String   // image path or URL
+  facebookUrl  String?
+  instagramUrl String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// Leaders/Partners showcased in PartnersSection
+model Leader {
+  id          String   @id @default(uuid())
+  name        String
+  role        String
+  description String
+  image       String   // image path or URL
+  country     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Countries shown in CountriesSection
+model Country {
+  id        String   @id @default(uuid())
+  name      String
+  flag      String   // image path under /public or URL
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

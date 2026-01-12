@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef } from "react";
+import * as React from "react";
 import { Facebook, Instagram } from "lucide-react";
 import Image from "next/image";
 
 export default function TeamSection() {
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollRef = React.useRef<HTMLDivElement>(null);
 
   const scroll = (dx: number) => {
     const el = scrollRef.current;
@@ -13,33 +13,32 @@ export default function TeamSection() {
     el.scrollBy({ left: dx, behavior: "smooth" });
   };
 
-  const teamMembers = [
-    {
-      name: "Hunters",
-      team: "China Team",
-      image: "/assets/teams/China.png",
-    },
-    {
-      name: "Bears",
-      team: "Russia Team",
-      image: "/assets/teams/Russia.png",
-    },
-    {
-      name: "Tiger",
-      team: "India Team",
-      image: "/assets/teams/India.png",
-    },
-    {
-      name: "Samurai",
-      team: "Japan Team",
-      image: "/assets/teams/Japan.png",
-    },
-    {
-      name: "Warrior",
-      team: "Mongolia Team",
-      image: "/assets/teams/Mongolia.png",
-    },
-  ];
+  const [teams, setTeams] = React.useState<{
+    id: string;
+    name: string;
+    country: string;
+    image: string;
+    facebookUrl?: string | null;
+    instagramUrl?: string | null;
+  }[]>([]);
+
+  React.useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/teams", { cache: "no-store" });
+        if (!res.ok) throw new Error("Failed to fetch teams");
+        const data = await res.json();
+        if (mounted) setTeams(data);
+      } catch (e) {
+        console.error(e);
+      }
+    })();
+    return () => { mounted = false; };
+  }, []);
+
+  // Hide entire section if no data
+  if (!teams.length) return null;
 
   return (
     <section id="team" className="py-0 lg:py-12">
@@ -107,7 +106,7 @@ export default function TeamSection() {
                 WebkitOverflowScrolling: "touch",
               }}
             >
-              {teamMembers.map((member, index) => (
+              {teams.map((member, index) => (
                 <div
                   key={index}
                   className="relative flex-shrink-0 w-[220px] h-[220px] sm:w-[250px] sm:h-[250px] lg:w-[271px] lg:h-[271px] rounded-[20px] sm:rounded-[24px] lg:rounded-[28px] overflow-hidden"
@@ -122,10 +121,22 @@ export default function TeamSection() {
                   {/* Social Icons */}
                   <div className="absolute top-2 right-2 flex gap-1">
                     <div className="w-8 h-8 sm:w-9 sm:h-9 lg:w-[42px] lg:h-[42px] bg-white/30 backdrop-blur border border-gray-700/30 rounded-[16px] sm:rounded-[18px] lg:rounded-[20px] flex items-center justify-center">
-                      <Facebook className="w-4 h-4 sm:w-5 sm:h-5 lg:w-[22px] lg:h-[22px] text-black" />
+                      {member.facebookUrl ? (
+                        <a href={member.facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                          <Facebook className="w-4 h-4 sm:w-5 sm:h-5 lg:w-[22px] lg:h-[22px] text-black" />
+                        </a>
+                      ) : (
+                        <Facebook className="w-4 h-4 sm:w-5 sm:h-5 lg:w-[22px] lg:h-[22px] text-black" />
+                      )}
                     </div>
                     <div className="w-8 h-8 sm:w-9 sm:h-9 lg:w-[42px] lg:h-[42px] bg-white/30 backdrop-blur border border-gray-700/30 rounded-[16px] sm:rounded-[18px] lg:rounded-[20px] flex items-center justify-center">
-                      <Instagram className="w-4 h-4 sm:w-5 sm:h-5 lg:w-[22px] lg:h-[22px] text-black" />
+                      {member.instagramUrl ? (
+                        <a href={member.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                          <Instagram className="w-4 h-4 sm:w-5 sm:h-5 lg:w-[22px] lg:h-[22px] text-black" />
+                        </a>
+                      ) : (
+                        <Instagram className="w-4 h-4 sm:w-5 sm:h-5 lg:w-[22px] lg:h-[22px] text-black" />
+                      )}
                     </div>
                   </div>
 
@@ -136,7 +147,7 @@ export default function TeamSection() {
                         {member.name}
                       </p>
                       <p className="text-xs sm:text-sm lg:text-[14px] text-[#212121] leading-tight font-pt-sans-caption">
-                        {member.team}
+                        {member.country}
                       </p>
                     </div>
                   </div>

@@ -1,40 +1,36 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
+import * as React from "react";
 
 export default function PartnersSection() {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const cards = [
-    {
-      name: "Alex Johnson",
-      role: "Technical Director",
-      description:
-        "Leading technical development and competition standards with over 15 years of experience in strength sports and athletic performance.",
-      src: "/assets/speakers/speaker1.png",
-    },
-    {
-      name: "Maria Rodriguez",
-      role: "International Relations",
-      description:
-        "Fostering global partnerships and expanding the federation's reach across continents with expertise in international sports diplomacy.",
-      src: "/assets/speakers/speaker2.png",
-    },
-    {
-      name: "David Chen",
-      role: "Training & Development",
-      description:
-        "Developing world-class training programs and coaching standards to elevate the sport of armlifting to new heights.",
-      src: "/assets/speakers/speaker3.png",
-    },
-    {
-      name: "Sarah Williams",
-      role: "Sports Science Director",
-      description:
-        "Advancing the scientific understanding of armlifting through research and innovation in sports performance and athlete safety.",
-      src: "/assets/speakers/speaker4.png",
-    },
-  ];
+  const trackRef = React.useRef<HTMLDivElement>(null);
+  const [leaders, setLeaders] = React.useState<{
+    id: string;
+    name: string;
+    role: string;
+    description: string;
+    image: string;
+    country?: string | null;
+  }[]>([]);
+
+  React.useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/leaders", { cache: "no-store" });
+        if (!res.ok) throw new Error("Failed to fetch leaders");
+        const data = await res.json();
+        if (mounted) setLeaders(data);
+      } catch (e) {
+        console.error(e);
+      }
+    })();
+    return () => { mounted = false; };
+  }, []);
+
+  // Hide entire section if no data
+  if (!leaders.length) return null;
 
   const scroll = (dx: number) => {
     const el = trackRef.current;
@@ -89,7 +85,7 @@ export default function PartnersSection() {
                 msOverflowStyle: "none" /* Internet Explorer 10+ */,
               }}
             >
-              {cards.map((c, i) => (
+              {leaders.map((c, i) => (
                 <div
                   key={i}
                   className="relative w-[250px] h-[350px] sm:w-[280px] sm:h-[390px] lg:w-[300px] lg:h-[426px] flex-shrink-0 rounded-[20px] overflow-hidden group"
@@ -97,7 +93,7 @@ export default function PartnersSection() {
                   <div className="absolute inset-0 rounded-[20px] bg-gradient-to-b from-[#1a237e52] via-[#f5f5f5cc] to-[#1a237e] opacity-80 group-hover:opacity-0 transition-opacity" />
                   {/* Image */}
                   <Image
-                    src={c.src}
+                    src={c.image}
                     alt={c.name}
                     fill
                     className="object-cover transition-opacity duration-300 group-hover:opacity-0"

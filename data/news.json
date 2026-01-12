@@ -1,0 +1,32 @@
+[
+  {
+    "id": "news-1",
+    "title": "WALF Announces New Training Guidelines",
+    "contentHtml": "<p>The WALF federation has released updated training guidelines for athletes. These regulations focus on safety, progressive overload, and community support.</p><h2>Key Points</h2><ul><li>Mandatory warm-up protocols</li><li>Standardized form checks</li><li>Coach certification updates</li></ul>",
+    "author": "Admin",
+    "date": "2025-11-01T09:00:00.000Z",
+    "featuredImage": "/assets/news1.png",
+    "categories": ["Announcement", "Training"],
+    "featured": true
+  },
+  {
+    "id": "news-3",
+    "title": "Community Spotlight: Rising Athletes",
+    "contentHtml": "<p>We highlight three rising athletes making waves in local competitions with outstanding dedication and performance.</p>",
+    "author": "Editor",
+    "date": "2025-10-20T12:00:00.000Z",
+    "featuredImage": "/assets/news3.png",
+    "categories": ["Community"],
+    "featured": false
+  },
+  {
+    "id": "news-5",
+    "title": "Safety Workshop Recap",
+    "contentHtml": "<p>Last week's safety workshop covered spotting techniques, equipment maintenance, and injury prevention. Thank you to all participants!</p>",
+    "author": "Safety Team",
+    "date": "2025-10-05T15:00:00.000Z",
+    "featuredImage": "/assets/news5.png",
+    "categories": ["Safety", "Workshop"],
+    "featured": false
+  }
+]
